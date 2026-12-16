@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tennis.de Datenabruf</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
+    fieldset { border: 1px solid #ccc; padding: 1.5rem; }
+    label { display: block; margin: 1rem 0; }
+    input[type="text"] { width: 100%; padding: .7rem; box-sizing: border-box; }
+    button { padding: .7rem 1.2rem; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Tennis.de Datenabruf</h1>
+  <p>Spielerdaten per DTB-ID abrufen. Zugangsdaten werden nicht abgefragt oder gespeichert.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" action="/players/retrieve">
+    <fieldset>
+      <legend>Spieler</legend>
+      <label for="player_id">DTB-ID</label>
+      <input id="player_id" name="player_id" type="text" inputmode="numeric" pattern="[0-9]+" required>
+      <label>
+        <input type="checkbox" name="formats" value="json" checked>
+        JSON
+      </label>
+      <label>
+        <input type="checkbox" name="formats" value="xlsx" checked>
+        Excel
+      </label>
+      <button type="submit">Daten abrufen</button>
+    </fieldset>
+  </form>
+</body>
+</html>

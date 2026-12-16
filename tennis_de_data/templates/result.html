@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spielerdaten - Tennis.de Datenabruf</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 3rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: .5rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>{{ player.name or ('Spieler ' ~ player.player_id) }}</h1>
+  <p>
+    DTB-ID: {{ player.player_id }} |
+    LK: {{ player.leistungsklasse or '-' }} |
+    Verein: {{ player.club or '-' }}
+  </p>
+  {% if player.warnings %}
+  <h2>Hinweise</h2>
+  <ul>{% for warning in player.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+  {% endif %}
+  <h2>Downloads</h2>
+  <ul>
+    {% for format, path in downloads.items() %}
+    <li><a href="/downloads?path={{ path | urlencode }}">{{ format | upper }}</a></li>
+    {% endfor %}
+  </ul>
+  <h2>Letzte Spiele</h2>
+  <table>
+    <thead><tr><th>Datum</th><th>Spieltyp</th><th>Gegner</th><th>LK</th><th>Sätze</th><th>LK-Änderung</th></tr></thead>
+    <tbody>
+    {% for match in player.matches %}
+      <tr>
+        <td>{{ match.date or '-' }}</td>
+        <td>{{ match.match_type or '-' }}</td>
+        <td>{{ match.opponent_name or '-' }}</td>
+        <td>{{ match.opponent_lk or '-' }}</td>
+        <td>{{ match.set_scores | join(', ') }}</td>
+        <td>{{ match.lk_change or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="/">Neue Suche</a></p>
+</body>
+</html>
