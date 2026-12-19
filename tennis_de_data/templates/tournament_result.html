@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meldelisten - Tennis.de Datenabruf</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 3rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; }
+    th, td { border: 1px solid #ccc; padding: .5rem; text-align: left; }
+    .warning { color: #795400; }
+  </style>
+</head>
+<body>
+  <h1>Meldelisten abgerufen</h1>
+  <p>{{ dataset.entry_lists | length }} Meldeliste(n) wurden gelesen.</p>
+
+  {% if dataset.warnings %}
+  <h2>Hinweise</h2>
+  <ul class="warning">{% for warning in dataset.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>Downloads</h2>
+  <ul>
+    {% for format, path in downloads.items() %}
+    <li><a href="/downloads?path={{ path | urlencode }}">{{ format | upper }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <h2>Abgerufene Kategorien</h2>
+  <table>
+    <thead>
+      <tr><th>Turnier</th><th>Turnier-ID</th><th>Zeitraum</th><th>Ort</th><th>Altersklasse</th><th>Konkurrenz</th><th>Einträge</th></tr>
+    </thead>
+    <tbody>
+      {% for entry_list in dataset.entry_lists %}
+      <tr>
+        <td>{{ entry_list.tournament_name }}</td>
+        <td>{{ entry_list.tournament_id }}</td>
+        <td>{{ entry_list.tournament_period or '-' }}</td>
+        <td>{{ entry_list.venue or '-' }}</td>
+        <td>{{ entry_list.category_code }}</td>
+        <td>{{ entry_list.competition_name }}</td>
+        <td>{{ entry_list.entries | length }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p><a href="/">Neue Suche</a></p>
+</body>
+</html>

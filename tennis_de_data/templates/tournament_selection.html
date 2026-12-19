@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turniere auswählen - Tennis.de Datenabruf</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 3rem auto; padding: 0 1rem; }
+    fieldset { border: 1px solid #ccc; border-radius: .5rem; padding: 1.25rem; margin: 1rem 0; }
+    .tournament { border: 1px solid #ddd; border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
+    .tournament-title { font-size: 1.1rem; font-weight: 650; }
+    .meta, .hint { color: #555; }
+    .class-list { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+    .class-list label, .formats label { margin: .4rem 0; }
+    .error { color: #b00020; }
+    .warning { color: #795400; }
+    button { padding: .7rem 1.2rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Turniere auswählen</h1>
+  <p class="meta">
+    {% if criteria.tournament_name %}Name: {{ criteria.tournament_name }} · {% endif %}
+    {% if criteria.location %}Ort: {{ criteria.location }} · {% endif %}
+    {% if criteria.date_from and criteria.date_to %}Zeitraum: {{ criteria.date_from }} bis {{ criteria.date_to }}{% endif %}
+  </p>
+  <p class="hint">Markieren Sie die Turniere und pro Turnier mindestens eine Altersklasse. Abgerufen werden ausschließlich die zugehörigen Meldelisten.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if warnings %}
+  <ul class="warning">
+    {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if tournaments %}
+  <form method="post" action="/tournaments/retrieve">
+    <input type="hidden" name="search_id" value="{{ search_id }}">
+    {% for tournament in tournaments %}
+    <section class="tournament">
+      <label class="tournament-title">
+        <input type="checkbox" name="tournament_tokens" value="{{ tournament.token }}"
+          {% if tournament.token in selected_tokens %}checked{% endif %}>
+        {{ tournament.name }}
+      </label>
+      <p class="meta">
+        {{ tournament.period or 'Zeitraum nicht angegeben' }}
+        {% if tournament.venue %} · {{ tournament.venue }}{% endif %}
+        {% if tournament.registration_deadline %} · Meldeschluss: {{ tournament.registration_deadline }}{% endif %}
+      </p>
+      {% if tournament.ratings %}
+      <p class="meta">Wertung: {{ tournament.ratings | join(', ') }}</p>
+      {% endif %}
+      {% if tournament.age_classes %}
+      <div class="class-list" aria-label="Altersklassen für {{ tournament.name }}">
+        {% for category in tournament.age_classes %}
+        <label>
+          <input type="checkbox" name="categories_{{ tournament.token }}" value="{{ category }}"
+            {% if category in selected_categories.get(tournament.token, []) %}checked{% endif %}>
+          {{ category }}
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="warning">Für dieses Turnier konnten keine Altersklassen erkannt werden.</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    <fieldset class="formats">
+      <legend>Exportformat</legend>
+      <label><input type="checkbox" name="formats" value="json" checked> JSON</label>
+      <label><input type="checkbox" name="formats" value="xlsx" checked> Excel</label>
+    </fieldset>
+    <button type="submit">Ausgewählte Meldelisten abrufen</button>
+  </form>
+  {% else %}
+  <p>Keine Turniere für diese Suchkriterien gefunden.</p>
+  {% endif %}
+
+  <p><a href="/">Neue Suche</a></p>
+</body>
+</html>

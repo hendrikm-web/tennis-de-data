@@ -3,7 +3,7 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from .models import MatchRecord, PlayerRecord
+from .models import MatchRecord, PlayerRecord, TournamentDataset
 
 
 def export_player_json(player: PlayerRecord, path: Path) -> None:
@@ -112,4 +112,80 @@ def export_player_xlsx(player: PlayerRecord, path: Path) -> None:
         ])
 
     sheet.freeze_panes = "A3"
+    workbook.save(path)
+
+
+def export_tournament_json(dataset: TournamentDataset, path: Path) -> None:
+    path.write_text(
+        json.dumps(dataset.to_dict(), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+def export_tournament_xlsx(dataset: TournamentDataset, path: Path) -> None:
+    workbook = Workbook()
+    entries_sheet = workbook.active
+    entries_sheet.title = "Meldelisten"
+    entries_sheet.append([
+        "Turnier-ID",
+        "Turnier",
+        "Zeitraum",
+        "Ort",
+        "Altersklasse",
+        "Konkurrenz",
+        "Listenplatz",
+        "Spieler",
+        "Verein",
+        "DTB-ID",
+        "LK(M)",
+        "LK(A)",
+    ])
+
+    tournament_sheet = workbook.create_sheet("Turniere")
+    tournament_sheet.append([
+        "Turnier-ID",
+        "Turnier",
+        "Zeitraum",
+        "Ort",
+        "Altersklasse",
+        "Konkurrenz",
+        "Konkurrenz-ID",
+        "Einträge",
+        "Abgerufen am",
+        "Hinweise",
+    ])
+
+    for entry_list in dataset.entry_lists:
+        tournament_sheet.append([
+            entry_list.tournament_id,
+            entry_list.tournament_name,
+            entry_list.tournament_period,
+            entry_list.venue,
+            entry_list.category_code,
+            entry_list.competition_name,
+            entry_list.competition_id,
+            len(entry_list.entries),
+            entry_list.retrieved_at,
+            "; ".join(entry_list.warnings),
+        ])
+        for entry in entry_list.entries:
+            entries_sheet.append([
+                entry_list.tournament_id,
+                entry_list.tournament_name,
+                entry_list.tournament_period,
+                entry_list.venue,
+                entry_list.category_code,
+                entry_list.competition_name,
+                entry.position,
+                entry.name,
+                entry.club,
+                entry.player_id,
+                entry.lk_m,
+                entry.lk_a,
+            ])
+
+    for sheet in (entries_sheet, tournament_sheet):
+        sheet.freeze_panes = "A2"
+        sheet.auto_filter.ref = sheet.dimensions
+
     workbook.save(path)
